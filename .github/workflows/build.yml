@@ -12,9 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - run: unzip BtChime.zip
-      - run: gradle -p BtChime assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BtChime-apk
-          path: BtChime/app/build/outputs/apk/debug/app-debug.apk
+      - name: Find and unzip project
+        run: |
+          ls -R
+          find . -iname "*.zip" -exec unzip -o {} \;
+          DIR=$(dirname "$(find . -name settings.gradle.kts | head -n 1)")
+          if [ ! -f "$DIR/settings.gradle.kts" ]; then
+            echo "Project not found. Upload BtChime.zip to this repository."
+            exit 1
+          fi
+          echo "PROJECT=$DIR" >> "$GITHUB_ENV"
+      - name: Build
