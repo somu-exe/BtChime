@@ -22,6 +22,8 @@ jobs:
             exit 1
           fi
           echo "PROJECT=$DIR" >> "$GITHUB_ENV"
+      - name: Fix hidden button
+        run: sed -i 's/Theme.DeviceDefault"/Theme.DeviceDefault.NoActionBar"/' "$PROJECT/app/src/main/AndroidManifest.xml"
       - name: Build
         run: gradle -p "$PROJECT" assembleDebug
       - uses: actions/upload-artifact@v4
